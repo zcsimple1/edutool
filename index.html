@@ -8,6 +8,23 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 全局错误处理 -->
+    <script>
+        // 捕获所有资源加载错误
+        window.addEventListener('error', function(e) {
+            // 检查是否是reCAPTCHA相关错误
+            if (e.target.src && e.target.src.includes('recaptcha')) {
+                console.log('reCAPTCHA资源加载失败，已自动忽略');
+                // 阻止错误冒泡
+                e.preventDefault();
+                e.stopPropagation();
+                // 移除失败的元素
+                if (e.target.parentNode) {
+                    e.target.parentNode.removeChild(e.target);
+                }
+            }
+        }, true);
+    </script>
     <!-- 统一的 Tailwind 配置 -->
     <script>
         tailwind.config = {
@@ -62,9 +79,10 @@
         </header>
 
         <!-- 广告区1 -->
-        <div class="mb-12 text-center">
+        <div class="mb-12 text-center" id="ad1">
             <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5542745258842294"
-                 crossorigin="anonymous"></script>
+                 crossorigin="anonymous"
+                 onerror="this.onerror=null; this.remove(); document.getElementById('ad1').style.display='none';"></script>
             <!-- adsense_h1 -->
             <ins class="adsbygoogle"
                  style="display:block"
@@ -201,9 +219,10 @@
         </div>
 
         <!-- 广告区2 -->
-        <div class="mb-16 text-center">
+        <div class="mb-16 text-center" id="ad2">
             <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5542745258842294"
-                 crossorigin="anonymous"></script>
+                 crossorigin="anonymous"
+                 onerror="this.onerror=null; this.remove(); document.getElementById('ad2').style.display='none';"></script>
             <!-- adsense_h2 -->
             <ins class="adsbygoogle"
                  style="display:block"
