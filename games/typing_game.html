@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>打字练习 - 中小学每日一练系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#f97316',
+                        accent: '#22c55e',
+                        neutral: '#f3f4f6',
+                        dark: '#1e293b'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .glass-effect {
+                @apply bg-white bg-opacity-80 backdrop-blur-md;
+            }
+            .card-shadow {
+                @apply shadow-lg hover:shadow-xl transition-shadow duration-300;
+            }
+            .btn-primary {
+                @apply bg-primary text-white py-3 px-6 rounded-lg font-medium transition-all duration-300 hover:bg-primary/90 hover:shadow-lg transform hover:-translate-y-1;
+            }
+            .btn-secondary {
+                @apply bg-secondary text-white py-3 px-6 rounded-lg font-medium transition-all duration-300 hover:bg-secondary/90 hover:shadow-lg transform hover:-translate-y-1;
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-xl hover:-translate-y-2;
+            }
+        }
+    </style>
+    <style>
+        /* 打字游戏样式 */
+        #textToType span {
+            display: inline-block;
+            font-size: 1.5rem;
+            margin: 0 0.1rem;
+            transition: all 0.1s ease;
+        }
+        .correct {
+            color: #10b981;
+        }
+        .incorrect {
+            color: #ef4444;
+            text-decoration: underline;
+        }
+        .current {
+            border-bottom: 2px solid #3b82f6;
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        .game-mode-btn.active,
+        .length-btn.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- 头部 -->
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-primary mb-4">中小学每日一练系统</h1>
+            <p class="text-lg text-gray-600">让学习成为日常，每天进步一点点</p>
+        </header>
+
+        <!-- 页面标题 -->
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">打字练习小游戏</h2>
+            <p class="text-gray-600">选择语言模式，提升您的打字速度和准确率</p>
+        </div>
+
+        <!-- 打字游戏主体 -->
+        <div class="max-w-4xl mx-auto bg-white rounded-2xl p-8 card-shadow mb-12">
+            <!-- 游戏设置 -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-gray-700 mb-4">游戏设置</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-600 mb-2">语言模式</h4>
+                        <div class="flex flex-wrap gap-4">
+                            <button id="chineseMode" class="game-mode-btn px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium transition-all duration-300">
+                                <i class="fa fa-language mr-2"></i>中文模式
+                            </button>
+                            <button id="englishMode" class="game-mode-btn px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium transition-all duration-300">
+                                <i class="fa fa-language mr-2"></i>英文模式
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-600 mb-2">文章长度</h4>
+                        <div class="flex flex-wrap gap-4">
+                            <button id="shortLength" class="length-btn px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium transition-all duration-300">
+                                <i class="fa fa-align-left mr-2"></i>短
+                            </button>
+                            <button id="mediumLength" class="length-btn px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium transition-all duration-300">
+                                <i class="fa fa-align-center mr-2"></i>中
+                            </button>
+                            <button id="longLength" class="length-btn px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium transition-all duration-300">
+                                <i class="fa fa-align-right mr-2"></i>长
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 游戏统计 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-blue-50 p-4 rounded-xl text-center">
+                    <div class="text-sm text-gray-600 mb-1">打字速度</div>
+                    <div class="text-2xl font-bold text-primary" id="wpm">0</div>
+                    <div class="text-xs text-gray-500">WPM</div>
+                </div>
+                <div class="bg-green-50 p-4 rounded-xl text-center">
+                    <div class="text-sm text-gray-600 mb-1">准确率</div>
+                    <div class="text-2xl font-bold text-accent" id="accuracy">100</div>
+                    <div class="text-xs text-gray-500">%</div>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-xl text-center">
+                    <div class="text-sm text-gray-600 mb-1">用时</div>
+                    <div class="text-2xl font-bold text-purple-600" id="time">00:00</div>
+                    <div class="text-xs text-gray-500">分钟:秒</div>
+                </div>
+            </div>
+
+            <!-- 待输入文本 -->
+            <div class="mb-6 p-6 bg-gray-50 rounded-xl overflow-auto max-h-40">
+                <div id="textToType" class="text-center leading-relaxed"></div>
+            </div>
+
+            <!-- 输入区域 -->
+            <div class="mb-6">
+                <label for="userInput" class="block text-lg font-semibold text-gray-700 mb-2">请输入：</label>
+                <input type="text" id="userInput" class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="点击开始按钮后，在这里输入文字..." disabled>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="flex flex-wrap justify-center gap-4">
+                <button id="startBtn" class="btn-primary">
+                    <i class="fa fa-play mr-2"></i>开始游戏
+                </button>
+                <button id="pauseBtn" class="bg-yellow-500 text-white py-3 px-6 rounded-lg font-medium transition-all duration-300 hover:bg-yellow-600 hover:shadow-lg transform hover:-translate-y-1" disabled>
+                    <i class="fa fa-pause mr-2"></i>暂停
+                </button>
+                <button id="resetBtn" class="bg-gray-200 text-gray-700 py-3 px-6 rounded-lg font-medium transition-all duration-300 hover:bg-gray-300">
+                    <i class="fa fa-refresh mr-2"></i>重置
+                </button>
+                <button id="changeTextBtn" class="bg-purple-500 text-white py-3 px-6 rounded-lg font-medium transition-all duration-300 hover:bg-purple-600 hover:shadow-lg transform hover:-translate-y-1">
+                    <i class="fa fa-random mr-2"></i>更换文章
+                </button>
+            </div>
+        </div>
+
+        <!-- 返回首页链接 -->
+        <div class="text-center mb-12">
+            <a href="../index.html" class="inline-flex items-center text-primary hover:text-primary/80 transition-colors">
+                <i class="fa fa-arrow-left mr-2"></i>返回首页
+            </a>
+        </div>
+
+        <!-- 底部信息 -->
+        <footer class="text-center text-gray-500 text-sm">
+            <p>© 2026 中小学每日一练系统 - 让学习更高效</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript 逻辑 -->
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const chineseModeBtn = document.getElementById('chineseMode');
+            const englishModeBtn = document.getElementById('englishMode');
+            const textToType = document.getElementById('textToType');
+            const userInput = document.getElementById('userInput');
+            const startBtn = document.getElementById('startBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const wpmDisplay = document.getElementById('wpm');
+            const accuracyDisplay = document.getElementById('accuracy');
+            const timeDisplay = document.getElementById('time');
+
+            // 游戏状态
+            let currentMode = 'chinese'; // 默认中文模式
+            let currentLength = 'medium'; // 默认中等长度
+            let gameStarted = false;
+            let gamePaused = false;
+            let currentText = '';
+            let currentIndex = 0;
+            let startTime = 0;
+            let endTime = 0;
+            let correctChars = 0;
+            let totalChars = 0;
+            let timer = null;
+
+            // 中文文本库 - 按长度分类
+            const chineseTexts = {
+                short: [
+                    '学习编程可以培养逻辑思维能力。',
+                    '中小学阶段是关键时期。',
+                    '打字练习能提高打字速度。',
+                    '每天坚持练习才能进步。',
+                    '游戏化学习很有趣味性。',
+                    '科技发展带来更多便利。',
+                    '多读书是重要的学习方法。',
+                    '语言是沟通的工具。',
+                    '打字技能非常重要。',
+                    '挑战自己才能进步。',
+                    '学习需要耐心和毅力。',
+                    '知识改变命运。',
+                    '时间就是生命。',
+                    '细节决定成败。',
+                    '态度决定一切。'
+                ],
+                medium: [
+                    '学习编程可以培养逻辑思维能力和解决问题的能力。',
+                    '中小学阶段是培养学习习惯和兴趣的关键时期。',
+                    '打字练习不仅能提高打字速度，还能帮助记忆文字。',
+                    '每天坚持练习，循序渐进，才能取得更好的效果。',
+                    '游戏化学习可以提高学习的趣味性和参与度。',
+                    '科技的发展为教育带来了更多的可能性和便利。',
+                    '多读书、多思考、多实践是学习的重要方法。',
+                    '语言是沟通的工具，也是文化的载体。',
+                    '掌握好打字技能对于现代学习和工作非常重要。',
+                    '不断挑战自己，突破极限，才能不断进步。',
+                    '良好的学习习惯是成功的基础。',
+                    '兴趣是最好的老师。',
+                    '坚持就是胜利。',
+                    '失败是成功之母。',
+                    '团结就是力量。'
+                ],
+                long: [
+                    '学习编程可以培养逻辑思维能力和解决问题的能力，这对学生的全面发展非常重要。在数字化时代，掌握一定的编程知识已经成为一种基本技能，它不仅能帮助学生更好地理解科技，还能培养他们的创造力和创新精神。',
+                    '中小学阶段是培养学习习惯和兴趣的关键时期，这个阶段形成的学习方法和态度将影响学生的一生。因此，我们应该注重培养学生的自主学习能力，让他们学会如何学习，而不仅仅是学习什么内容。',
+                    '打字练习不仅能提高打字速度，还能帮助记忆文字，增强手指的灵活性和协调性。通过定期的打字练习，学生可以提高学习效率，更好地适应现代信息化学习环境。',
+                    '每天坚持练习，循序渐进，才能取得更好的效果。学习是一个长期积累的过程，没有捷径可走，只有通过不断的努力和实践，才能真正掌握知识和技能。',
+                    '游戏化学习可以提高学习的趣味性和参与度，让学生在轻松愉快的氛围中学习知识。通过将学习内容融入游戏元素，可以激发学生的学习兴趣和动力，提高学习效果。',
+                    '科技的发展为教育带来了更多的可能性和便利，我们应该充分利用这些资源，创新教学方法，提高教学质量。同时，我们也应该引导学生正确使用科技，避免过度依赖电子设备。',
+                    '多读书、多思考、多实践是学习的重要方法。读书可以拓宽知识面，思考可以深化理解，实践可以检验所学。只有将三者结合起来，才能真正掌握知识，提高能力。',
+                    '语言是沟通的工具，也是文化的载体。通过学习语言，我们可以更好地理解不同的文化，促进文化交流和理解。同时，语言能力也是现代社会必备的基本技能之一。',
+                    '掌握好打字技能对于现代学习和工作非常重要，它可以提高工作效率，节省时间。在信息时代，大部分学习和工作都需要通过电脑完成，因此打字技能已经成为一种基本的生存技能。',
+                    '不断挑战自己，突破极限，才能不断进步。人只有在不断的挑战中才能成长，只有超越自己，才能实现更高的目标。因此，我们应该勇于面对挑战，不断追求进步。'
+                ]
+            };
+
+            // 英文文本库 - 按长度分类
+            const englishTexts = {
+                short: [
+                    'Practice makes perfect.',
+                    'Learning is fun.',
+                    'Time is money.',
+                    'Knowledge is power.',
+                    'Never give up.',
+                    'Stay positive.',
+                    'Work hard.',
+                    'Be kind.',
+                    'Dream big.',
+                    'Stay focused.',
+                    'Think differently.',
+                    'Live fully.',
+                    'Love deeply.',
+                    'Laugh often.',
+                    'Smile always.'
+                ],
+                medium: [
+                    'Practice makes perfect, and typing is no exception.',
+                    'Learning to type quickly and accurately is an important skill.',
+                    'Programming can help develop logical thinking abilities.',
+                    'Reading more books can broaden your horizons.',
+                    'Technology has brought many changes to education.',
+                    'Consistent practice is the key to success.',
+                    'Games can make learning more engaging for students.',
+                    'Language is a tool for communication and culture.',
+                    'The ability to type well is essential in modern work.',
+                    'Challenging yourself regularly helps you grow.',
+                    'Good habits are the foundation of success.',
+                    'Interest is the best teacher.',
+                    'Persistence leads to victory.',
+                    'Failure is the mother of success.',
+                    'Unity is strength.'
+                ],
+                long: [
+                    'Practice makes perfect, and typing is no exception. Regular typing practice can help improve your speed and accuracy, which is essential in today\'s digital world. Whether you\'re a student or a professional, good typing skills can save you time and increase your productivity.',
+                    'Learning to type quickly and accurately is an important skill in the 21st century. With most communication and work being done on computers, the ability to type efficiently can give you a significant advantage. It\'s not just about speed, but also about accuracy and proper technique.',
+                    'Programming can help develop logical thinking and problem-solving abilities. By learning to code, you can understand how technology works and create your own digital solutions. This skill is becoming increasingly important in various fields, from science and engineering to business and art.',
+                    'Reading more books can broaden your horizons and increase your knowledge. Books are a treasure trove of information and ideas, and they can transport you to different worlds and perspectives. Whether you prefer fiction or non-fiction, reading is one of the best ways to expand your mind.',
+                    'Technology has brought many changes to education and learning. With the internet and digital tools, students now have access to a wealth of information and resources that were previously unavailable. This has transformed the way we teach and learn, making education more accessible and interactive.',
+                    'Consistent practice is the key to success in any field. Whether you\'re learning a musical instrument, a sport, or a new skill, regular practice is essential for improvement. It\'s not about how much time you spend, but about how often and how focused your practice sessions are.',
+                    'Games can make learning more engaging and enjoyable for students. By incorporating game elements into education, we can motivate students to learn and participate more actively. This approach, known as gamification, has been shown to improve learning outcomes and student satisfaction.',
+                    'Language is a tool for communication and a carrier of culture. By learning a new language, you can connect with people from different backgrounds and gain a deeper understanding of their culture. Language learning also enhances cognitive abilities and opens up new opportunities.',
+                    'The ability to type well is essential in modern work and study. From writing essays and reports to sending emails and participating in online discussions, typing is a fundamental skill that we use every day. Improving your typing speed and accuracy can significantly increase your efficiency and productivity.',
+                    'Challenging yourself regularly helps you grow and improve. Stepping out of your comfort zone and taking on new challenges can help you develop new skills and gain confidence. It\'s through facing and overcoming difficulties that we truly learn and progress as individuals.'
+                ]
+            };
+
+            // 初始化游戏
+            function initGame() {
+                // 设置默认模式和长度
+                setMode('chinese');
+                setLength('medium');
+                // 生成初始文本
+                generateText();
+            }
+
+            // 设置游戏模式
+            function setMode(mode) {
+                currentMode = mode;
+                
+                // 更新按钮状态
+                chineseModeBtn.classList.remove('active');
+                englishModeBtn.classList.remove('active');
+                
+                if (mode === 'chinese') {
+                    chineseModeBtn.classList.add('active');
+                } else {
+                    englishModeBtn.classList.add('active');
+                }
+                
+                // 重置游戏
+                resetGame();
+                // 生成新文本
+                generateText();
+            }
+
+            // 设置文章长度
+            function setLength(length) {
+                currentLength = length;
+                
+                // 更新按钮状态
+                shortLength.classList.remove('active');
+                mediumLength.classList.remove('active');
+                longLength.classList.remove('active');
+                
+                if (length === 'short') {
+                    shortLength.classList.add('active');
+                } else if (length === 'medium') {
+                    mediumLength.classList.add('active');
+                } else {
+                    longLength.classList.add('active');
+                }
+                
+                // 重置游戏
+                resetGame();
+                // 生成新文本
+                generateText();
+            }
+
+            // 生成待输入文本
+            function generateText() {
+                // 根据当前模式和长度选择文本库
+                const textLibrary = currentMode === 'chinese' ? chineseTexts : englishTexts;
+                // 随机选择一段文本
+                const texts = textLibrary[currentLength];
+                currentText = texts[Math.floor(Math.random() * texts.length)];
+                
+                // 清空当前文本
+                textToType.innerHTML = '';
+                
+                // 将文本拆分为字符并显示
+                for (let i = 0; i < currentText.length; i++) {
+                    const span = document.createElement('span');
+                    span.textContent = currentText[i];
+                    if (i === 0) {
+                        span.classList.add('current');
+                    }
+                    textToType.appendChild(span);
+                }
+            }
+
+            // 开始游戏
+            function startGame() {
+                if (!gameStarted) {
+                    gameStarted = true;
+                    gamePaused = false;
+                    startTime = Date.now();
+                    userInput.disabled = false;
+                    userInput.focus();
+                    startBtn.disabled = true;
+                    pauseBtn.disabled = false;
+                    
+                    // 启动计时器
+                    timer = setInterval(updateTime, 1000);
+                } else if (gamePaused) {
+                    gamePaused = false;
+                    startTime += Date.now() - endTime;
+                    userInput.disabled = false;
+                    userInput.focus();
+                    pauseBtn.disabled = false;
+                    
+                    // 重新启动计时器
+                    timer = setInterval(updateTime, 1000);
+                }
+            }
+
+            // 暂停游戏
+            function pauseGame() {
+                if (gameStarted && !gamePaused) {
+                    gamePaused = true;
+                    endTime = Date.now();
+                    userInput.disabled = true;
+                    pauseBtn.disabled = true;
+                    
+                    // 停止计时器
+                    clearInterval(timer);
+                }
+            }
+
+            // 重置游戏
+            function resetGame() {
+                gameStarted = false;
+                gamePaused = false;
+                currentIndex = 0;
+                startTime = 0;
+                endTime = 0;
+                correctChars = 0;
+                totalChars = 0;
+                
+                // 停止计时器
+                clearInterval(timer);
+                
+                // 重置显示
+                wpmDisplay.textContent = '0';
+                accuracyDisplay.textContent = '100';
+                timeDisplay.textContent = '00:00';
+                userInput.value = '';
+                userInput.disabled = true;
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                
+                // 重置文本样式
+                const spans = textToType.querySelectorAll('span');
+                spans.forEach((span, index) => {
+                    span.className = index === 0 ? 'current' : '';
+                });
+            }
+
+            // 更新时间显示
+            function updateTime() {
+                if (!gamePaused) {
+                    const elapsedTime = Date.now() - startTime;
+                    const minutes = Math.floor(elapsedTime / 60000);
+                    const seconds = Math.floor((elapsedTime % 60000) / 1000);
+                    timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    
+                    // 更新WPM
+                    updateWPM(elapsedTime);
+                }
+            }
+
+            // 更新WPM
+            function updateWPM(elapsedTime) {
+                if (elapsedTime > 0 && totalChars > 0) {
+                    const minutes = elapsedTime / 60000;
+                    const words = currentMode === 'chinese' ? totalChars : totalChars / 5; // 中文按字符，英文按单词
+                    const wpm = Math.round(words / minutes);
+                    wpmDisplay.textContent = wpm;
+                }
+            }
+
+            // 更新准确率
+            function updateAccuracy() {
+                if (totalChars > 0) {
+                    const accuracy = Math.round((correctChars / totalChars) * 100);
+                    accuracyDisplay.textContent = accuracy;
+                }
+            }
+
+            // 处理用户输入
+            function handleInput() {
+                if (!gameStarted || gamePaused) return;
+                
+                const input = userInput.value;
+                const spans = textToType.querySelectorAll('span');
+                
+                // 遍历所有字符，更新样式
+                for (let i = 0; i < spans.length; i++) {
+                    if (i < input.length) {
+                        if (input[i] === currentText[i]) {
+                            spans[i].className = 'correct';
+                            if (i < totalChars || i === correctChars) {
+                                correctChars++;
+                            }
+                        } else {
+                            spans[i].className = 'incorrect';
+                        }
+                    } else if (i === input.length) {
+                        spans[i].className = 'current';
+                    } else {
+                        spans[i].className = '';
+                    }
+                }
+                
+                // 更新统计
+                totalChars = input.length;
+                updateAccuracy();
+                
+                // 检查是否完成
+                if (input.length === currentText.length) {
+                    // 游戏结束
+                    gameStarted = false;
+                    endTime = Date.now();
+                    userInput.disabled = true;
+                    startBtn.disabled = false;
+                    pauseBtn.disabled = true;
+                    
+                    // 停止计时器
+                    clearInterval(timer);
+                    
+                    // 更新最终统计
+                    updateWPM(endTime - startTime);
+                    
+                    // 显示完成提示
+                    alert('恭喜你完成了打字练习！');
+                    
+                    // 生成新文本
+                    generateText();
+                }
+            }
+
+            // 获取长度选择按钮元素
+            const shortLength = document.getElementById('shortLength');
+            const mediumLength = document.getElementById('mediumLength');
+            const longLength = document.getElementById('longLength');
+            const changeTextBtn = document.getElementById('changeTextBtn');
+
+            // 事件监听
+            chineseModeBtn.addEventListener('click', () => setMode('chinese'));
+            englishModeBtn.addEventListener('click', () => setMode('english'));
+            shortLength.addEventListener('click', () => setLength('short'));
+            mediumLength.addEventListener('click', () => setLength('medium'));
+            longLength.addEventListener('click', () => setLength('long'));
+            startBtn.addEventListener('click', startGame);
+            pauseBtn.addEventListener('click', pauseGame);
+            resetBtn.addEventListener('click', resetGame);
+            changeTextBtn.addEventListener('click', () => {
+                // 重置游戏并生成新文本
+                resetGame();
+                generateText();
+            });
+            userInput.addEventListener('input', handleInput);
+            
+            // 初始化游戏
+            initGame();
+        });
+    </script>
+</body>
+</html>

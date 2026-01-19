@@ -23,7 +23,31 @@
                     e.target.parentNode.removeChild(e.target);
                 }
             }
+            // 检查是否是广告相关资源加载错误
+            if (e.target.src && e.target.src.includes('adsbygoogle')) {
+                console.log('广告资源加载失败，已自动忽略');
+                // 阻止错误冒泡
+                e.preventDefault();
+                e.stopPropagation();
+            }
         }, true);
+        
+        // 广告加载失败处理函数
+        function adLoadFailed(adId) {
+            const adContainer = document.getElementById(adId);
+            if (adContainer) {
+                // 完全隐藏广告容器，不占空间
+                adContainer.style.display = 'none';
+                // 添加隐藏类，便于后续检查
+                adContainer.classList.add('ad-hidden');
+                console.log(`广告 ${adId} 加载失败，已隐藏`);
+            }
+        }
+        
+        // 广告容器初始状态设置
+        document.addEventListener('DOMContentLoaded', function() {
+            // 可以在这里添加初始化逻辑
+        });
     </script>
     <!-- 统一的 Tailwind 配置 -->
     <script>
@@ -94,7 +118,7 @@
             <div class="mb-8" id="ad1">
                 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5542745258842294"
                      crossorigin="anonymous"
-                     onerror="this.onerror=null; this.remove(); document.getElementById('ad1').style.display='none';"></script>
+                     onerror="this.onerror=null; this.remove(); adLoadFailed('ad1');"></script>
                 <!-- adsense_h1 -->
                 <ins class="adsbygoogle"
                      style="display:block"
@@ -103,7 +127,23 @@
                      data-ad-format="auto"
                      data-full-width-responsive="true"></ins>
                 <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
+                     // 广告加载超时处理
+                     setTimeout(function() {
+                         const adContainer = document.getElementById('ad1');
+                         const adContent = adContainer.querySelector('.adsbygoogle');
+                         if (adContent && adContent.clientHeight < 10) {
+                             adLoadFailed('ad1');
+                         }
+                     }, 5000);
+                     
+                     // 广告加载
+                     (adsbygoogle = window.adsbygoogle || []).push({
+                         onload: function() {
+                             // 广告成功加载
+                             const adContainer = document.getElementById('ad1');
+                             adContainer.classList.remove('ad-hidden');
+                         }
+                     });
                 </script>
             </div>
             

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文字计数器 - 中小学每日一练系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#f97316',
+                        accent: '#22c55e',
+                        neutral: '#f3f4f6',
+                        dark: '#1e293b'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .glass-effect {
+                @apply bg-white bg-opacity-80 backdrop-blur-md;
+            }
+            .card-shadow {
+                @apply shadow-lg hover:shadow-xl transition-shadow duration-300;
+            }
+            .btn-primary {
+                @apply bg-primary text-white py-3 px-6 rounded-lg font-medium transition-all duration-300 hover:bg-primary/90 hover:shadow-lg transform hover:-translate-y-1;
+            }
+            .btn-secondary {
+                @apply bg-secondary text-white py-3 px-6 rounded-lg font-medium transition-all duration-300 hover:bg-secondary/90 hover:shadow-lg transform hover:-translate-y-1;
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-xl hover:-translate-y-2;
+            }
+        }
+    </style>
+    <style>
+        /* 文字计数器样式 */
+        #textInput {
+            resize: vertical;
+            min-height: 200px;
+        }
+        .count-item {
+            transition: all 0.3s ease;
+        }
+        .count-item:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- 头部 -->
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-primary mb-4">中小学每日一练系统</h1>
+            <p class="text-lg text-gray-600">让学习成为日常，每天进步一点点</p>
+        </header>
+
+        <!-- 页面标题 -->
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">文字计数器</h2>
+            <p class="text-gray-600">计算文字包含及不包含标点符号的数量</p>
+        </div>
+
+        <!-- 文字计数器主体 -->
+        <div class="max-w-3xl mx-auto bg-white rounded-2xl p-8 card-shadow mb-12">
+            <!-- 文本输入区域 -->
+            <div class="mb-6">
+                <label for="textInput" class="block text-lg font-semibold text-gray-700 mb-2">请输入或粘贴文字：</label>
+                <textarea id="textInput" class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="在这里输入或粘贴您要计数的文字..."></textarea>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="flex justify-center mb-8">
+                <button id="countBtn" class="btn-primary mr-4">
+                    <i class="fa fa-calculator mr-2"></i>计算
+                </button>
+                <button id="clearBtn" class="bg-gray-200 text-gray-700 py-3 px-6 rounded-lg font-medium transition-all duration-300 hover:bg-gray-300">
+                    <i class="fa fa-trash mr-2"></i>清空
+                </button>
+            </div>
+
+            <!-- 计数结果 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="count-item bg-blue-50 p-6 rounded-xl text-center">
+                    <div class="text-4xl font-bold text-primary mb-2" id="totalChars">0</div>
+                    <div class="text-gray-600">总字符数（包含标点符号）</div>
+                </div>
+                <div class="count-item bg-green-50 p-6 rounded-xl text-center">
+                    <div class="text-4xl font-bold text-accent mb-2" id="textChars">0</div>
+                    <div class="text-gray-600">纯文字数（不包含标点符号）</div>
+                </div>
+            </div>
+
+            <!-- 额外统计信息 -->
+            <div class="mt-8 p-6 bg-gray-50 rounded-xl">
+                <h3 class="text-lg font-semibold text-gray-700 mb-4">详细统计</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">单词数（按空格分隔）：</span>
+                        <span class="font-medium" id="wordCount">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">行数：</span>
+                        <span class="font-medium" id="lineCount">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">空格数：</span>
+                        <span class="font-medium" id="spaceCount">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">标点符号数：</span>
+                        <span class="font-medium" id="punctuationCount">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 返回首页链接 -->
+        <div class="text-center mb-12">
+            <a href="../index.html" class="inline-flex items-center text-primary hover:text-primary/80 transition-colors">
+                <i class="fa fa-arrow-left mr-2"></i>返回首页
+            </a>
+        </div>
+
+        <!-- 底部信息 -->
+        <footer class="text-center text-gray-500 text-sm">
+            <p>© 2026 中小学每日一练系统 - 让学习更高效</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript 逻辑 -->
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            const textInput = document.getElementById('textInput');
+            const countBtn = document.getElementById('countBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const totalChars = document.getElementById('totalChars');
+            const textChars = document.getElementById('textChars');
+            const wordCount = document.getElementById('wordCount');
+            const lineCount = document.getElementById('lineCount');
+            const spaceCount = document.getElementById('spaceCount');
+            const punctuationCount = document.getElementById('punctuationCount');
+
+            // 计算文字的函数
+            function countText() {
+                const text = textInput.value;
+                
+                // 总字符数（包含标点符号，但不包含换行符）
+                const textWithoutNewlines = text.replace(/\n/g, '');
+                const total = textWithoutNewlines.length;
+                totalChars.textContent = total;
+
+                // 纯文字数（不包含标点符号和换行符）
+                // 使用正则表达式匹配所有非标点符号、非符号和非空白字符
+                const textOnly = text.replace(/[\p{P}\p{S}\s]/gu, '');
+                textChars.textContent = textOnly.length;
+
+                // 单词数（按空格分隔，不包括换行符）
+                // 先将所有换行符替换为普通空格，再按空格分隔
+                const textWithoutNewlinesForWords = text.replace(/\n/g, ' ');
+                const words = textWithoutNewlinesForWords.trim().split(/\s+/);
+                const wordCountValue = textWithoutNewlinesForWords.trim() === '' ? 0 : words.length;
+                wordCount.textContent = wordCountValue;
+
+                // 行数
+                const lines = text.split('\n');
+                const lineCountValue = text.trim() === '' ? 0 : lines.length;
+                lineCount.textContent = lineCountValue;
+
+                // 空格数（不包括换行符）
+                const spaces = text.match(/[ \t]/g) || [];
+                spaceCount.textContent = spaces.length;
+
+                // 标点符号数
+                const punctuation = text.match(/[\p{P}\p{S}]/gu) || [];
+                punctuationCount.textContent = punctuation.length;
+            }
+
+            // 计算按钮点击事件
+            countBtn.addEventListener('click', countText);
+
+            // 实时计算
+            textInput.addEventListener('input', countText);
+
+            // 清空按钮点击事件
+            clearBtn.addEventListener('click', function() {
+                textInput.value = '';
+                // 重置所有计数
+                totalChars.textContent = '0';
+                textChars.textContent = '0';
+                wordCount.textContent = '0';
+                lineCount.textContent = '0';
+                spaceCount.textContent = '0';
+                punctuationCount.textContent = '0';
+            });
+        });
+    </script>
+</body>
+</html>
