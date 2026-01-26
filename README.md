@@ -28,6 +28,52 @@
 
 ## Docker 部署
 
+### 完整使用步骤
+
+#### 步骤 1: 确保目录结构正确
+
+确保你的目录结构如下：
+```
+~/workspace/
+├── zcgames/          # zcgames 项目
+├── webtool/          # webtool 项目
+└── edutool/          # 当前项目
+```
+
+#### 步骤 2: 进入项目目录
+
+```bash
+cd ~/workspace/edutool
+```
+
+#### 步骤 3: 首次部署
+
+```bash
+# 一键部署（推荐）
+./deploy.sh
+```
+
+这个脚本会自动：
+1. 拉取所有项目的最新代码
+2. 构建 Docker 镜像
+3. 启动容器
+
+#### 步骤 4: 启动自动更新
+
+```bash
+./setup-auto-update.sh
+```
+
+这样每 5 分钟会自动检查并更新代码。
+
+#### 步骤 5: 访问项目
+
+打开浏览器访问：
+- **首页**: http://localhost/
+- **ZCGames**: http://localhost/zcgames/
+- **EduTool**: http://localhost/edutool/
+- **WebTool**: http://localhost/webtool/
+
 ### 快速开始
 
 ```bash
@@ -104,6 +150,17 @@ tail -f /tmp/auto-update.log
 ```bash
 ./pull-all.sh
 ```
+
+### 常用操作速查
+
+| 操作 | 命令 |
+|------|------|
+| 查看自动更新日志 | `tail -f /tmp/edutool-auto-update.log` |
+| 手动拉取代码 | `./pull-all.sh` |
+| 查看项目状态 | `./status.sh` |
+| 重启容器 | `docker-compose restart` |
+| 停止自动更新 | `./stop-auto-update.sh` |
+| 停止所有服务 | `docker-compose down` |
 
 ## 功能特点
 
