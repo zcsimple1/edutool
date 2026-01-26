@@ -1,0 +1,14 @@
+[Unit]
+Description=Auto update and deploy edutool projects
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USERNAME
+WorkingDirectory=/Users/zora/Documents/Work/mygithub/edutool
+ExecStart=/bin/bash -c 'while true; do ./check-and-update.sh; sleep 300; done'
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
