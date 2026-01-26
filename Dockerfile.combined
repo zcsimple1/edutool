@@ -1,0 +1,26 @@
+# 使用轻量级的nginx镜像
+FROM nginx:alpine
+
+# 删除nginx默认的配置和静态文件
+RUN rm -rf /usr/share/nginx/html/*
+
+# 复制自定义nginx配置
+COPY nginx.conf /etc/nginx/nginx.conf
+
+# 创建项目目录结构
+RUN mkdir -p /usr/share/nginx/html/zcgames /usr/share/nginx/html/edutool /usr/share/nginx/html/webtool
+
+# 复制 edutool 项目文件（当前目录）
+COPY . /usr/share/nginx/html/edutool/
+
+# 复制 zcgames 项目文件（同级目录）
+COPY ../zcgames/ /usr/share/nginx/html/zcgames/
+
+# 复制 webtool 项目文件（同级目录）
+COPY ../webtool/ /usr/share/nginx/html/webtool/
+
+# 暴露80端口
+EXPOSE 80
+
+# 启动nginx
+CMD ["nginx", "-g", "daemon off;"]

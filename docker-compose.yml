@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  nginx:
+    build: .
+    ports:
+      - "80:80"
+    volumes:
+      # 挂载 zcgames 项目目录（自动更新）
+      - ../zcgames:/usr/share/nginx/html/zcgames:ro
+      # 挂载 edutool 项目目录（自动更新）
+      - .:/usr/share/nginx/html/edutool:ro
+      # 挂载 webtool 项目目录（自动更新）
+      - ../webtool:/usr/share/nginx/html/webtool:ro
+    restart: unless-stopped
+    container_name: combined-nginx
