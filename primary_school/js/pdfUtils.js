@@ -62,6 +62,14 @@ function generatePDFWithJsPDF() {
         const showTitleCheckbox = document.querySelector('.checkbox-custom[data-type="showTitle"]');
         const showTitle = showTitleCheckbox && showTitleCheckbox.classList.contains('checked');
         
+        // 检查是否显示题目序号
+        const showNumberCheckbox = document.querySelector('.checkbox-custom[data-type="showNumber"]');
+        const showNumber = showNumberCheckbox && showNumberCheckbox.classList.contains('checked');
+        
+        // 检查是否显示姓名填写处
+        const showNameCheckbox = document.querySelector('.checkbox-custom[data-type="showName"]');
+        const showName = showNameCheckbox && showNameCheckbox.classList.contains('checked');
+        
         // 直接从原始数据生成标题和日期，避免乱码
         const dayNumber = i + 1;
         const titleText = `第${dayNumber}天`;
@@ -70,21 +78,34 @@ function generatePDFWithJsPDF() {
         const dateElement = dayContainer.querySelector('p');
         const dateText = dateElement ? dateElement.textContent.trim() : '';
         
-        // 如果选择显示标题，则添加标题和日期
+        // 如果选择显示标题，则添加标题
         if (showTitle) {
             // 添加标题（使用简单文本，避免中文字符格式问题）
             pdf.setFontSize(18); // 减小标题字体大小
             pdf.setFont(undefined, 'bold');
             pdf.text(`Day ${dayNumber}`, 105, yPosition, { align: 'center' });
-            yPosition += 12; // 减少标题与日期之间的间距
-            
-            // 添加日期
-            pdf.setFontSize(10); // 减小日期字体大小
-            pdf.setFont(undefined, 'normal');
+            yPosition += 12; // 减少标题与日期/姓名行之间的间距
+        }
+        
+        // 添加日期和姓名行
+        pdf.setFontSize(10); // 减小字体大小
+        pdf.setFont(undefined, 'normal');
+        
+        if (showTitle && showName) {
+            // 日期靠左，姓名靠右，显示在同一行
+            pdf.text(dateText, 30, yPosition, { align: 'left' });
+            pdf.text(`Name: ______________________`, 180, yPosition, { align: 'right' });
+            yPosition += 15; // 减少与题目之间的间距
+        } else if (showTitle) {
+            // 只显示日期
             pdf.text(dateText, 105, yPosition, { align: 'center' });
-            yPosition += 15; // 减少日期与题目之间的间距
+            yPosition += 15; // 减少与题目之间的间距
+        } else if (showName) {
+            // 只显示姓名
+            pdf.text(`Name: ______________________`, 105, yPosition, { align: 'center' });
+            yPosition += 15; // 减少与题目之间的间距
         } else {
-            // 如果不显示标题，减小顶部空白
+            // 既不显示标题也不显示姓名，减小顶部空白
             yPosition = 15;
         }
         
@@ -97,7 +118,11 @@ function generatePDFWithJsPDF() {
         let fontSize = 12;
         let lineHeight = 15;
         
-        if (problemCount > 40) {
+        if (problemCount > 60) {
+            columns = 5; // 60题以上使用5列
+            fontSize = 8; // 进一步减小字体大小
+            lineHeight = 9; // 进一步减小行高
+        } else if (problemCount > 40) {
             columns = 4;
             fontSize = 9; // 进一步减小字体大小
             lineHeight = 10; // 进一步减小行高
@@ -137,7 +162,12 @@ function generatePDFWithJsPDF() {
                     const problemElement = problemElements[problemIndex];
                     const problemNumber = problemElement.querySelector('span:first-child').textContent.trim();
                     const problemContent = problemElement.querySelector('span:nth-child(2)').textContent.trim();
-                    const formattedProblem = `${problemNumber}. ${problemContent}`;
+                    let formattedProblem;
+                    if (showNumber) {
+                        formattedProblem = `${problemNumber}. ${problemContent}`;
+                    } else {
+                        formattedProblem = problemContent;
+                    }
                     pdf.text(formattedProblem, xPositions[k], yPosition);
                 }
             }
@@ -185,15 +215,82 @@ function generatePDFWithHtml2Canvas() {
     const showTitleCheckbox = document.querySelector('.checkbox-custom[data-type="showTitle"]');
     const showTitle = showTitleCheckbox && showTitleCheckbox.classList.contains('checked');
     
+    // 检查是否显示题目序号
+    const showNumberCheckbox = document.querySelector('.checkbox-custom[data-type="showNumber"]');
+    const showNumber = showNumberCheckbox && showNumberCheckbox.classList.contains('checked');
+    
+    // 检查是否显示姓名填写处
+    const showNameCheckbox = document.querySelector('.checkbox-custom[data-type="showName"]');
+    const showName = showNameCheckbox && showNameCheckbox.classList.contains('checked');
+    
     // 临时调整PDF内容区域的显示
     dayContainers.forEach(container => {
         const dayHeader = container.querySelector('.text-center.mb-6');
+        let dateText = '';
         if (dayHeader) {
             if (showTitle) {
+                // 移除原始的日期显示前，先保存日期文本
+                const dateParagraph = dayHeader.querySelector('p');
+                if (dateParagraph) {
+                    dateText = dateParagraph.textContent.trim();
+                    dateParagraph.remove();
+                }
                 dayHeader.style.display = 'block';
             } else {
                 dayHeader.style.display = 'none';
             }
+        }
+        
+        // 处理题目序号显示
+        const problemElements = container.querySelectorAll('.flex.items-center.mb-4');
+        problemElements.forEach(element => {
+            const numberSpan = element.querySelector('span:first-child');
+            if (numberSpan) {
+                if (showNumber) {
+                    numberSpan.style.display = 'flex';
+                } else {
+                    numberSpan.style.display = 'none';
+                }
+            }
+        });
+        
+        // 处理日期和姓名行
+        let dateNameElement = container.querySelector('.date-name-field');
+        if (showTitle || showName) {
+            if (!dateNameElement) {
+                dateNameElement = document.createElement('div');
+                dateNameElement.className = 'date-name-field flex justify-between items-center mb-4';
+                
+                // 使用之前保存的日期文本
+                if (!dateText) {
+                    // 如果没有保存的日期文本，尝试从其他地方获取
+                    const originalDateParagraph = container.querySelector('.text-center.mb-6 p');
+                    if (originalDateParagraph) {
+                        dateText = originalDateParagraph.textContent.trim();
+                    }
+                }
+                
+                // 构建内容
+                let content = '';
+                if (showTitle && showName) {
+                    content = `<div class="date-left">${dateText}</div><div class="name-right">Name: ______________________</div>`;
+                } else if (showTitle) {
+                    content = `<div class="date-center text-center w-full">${dateText}</div>`;
+                } else if (showName) {
+                    content = `<div class="name-center text-center w-full">Name: ______________________</div>`;
+                }
+                
+                dateNameElement.innerHTML = content;
+                
+                const firstProblem = container.querySelector('.flex.items-center.mb-4');
+                if (firstProblem) {
+                    firstProblem.parentNode.insertBefore(dateNameElement, firstProblem);
+                }
+            } else {
+                dateNameElement.style.display = 'flex';
+            }
+        } else if (dateNameElement) {
+            dateNameElement.style.display = 'none';
         }
     });
     

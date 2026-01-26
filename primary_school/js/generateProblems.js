@@ -83,14 +83,28 @@ function generateProblems() {
         // 将天容器添加到PDF内容区域
         pdfContent.appendChild(dayContainer);
         
-        // 为当天生成指定数量的题目
-        for (let i = 0; i < problemsPerDay; i++) {
-            // 随机选择一个题目类型
+        // 计算各类题目的数量
+        let fillBlankCount = 0;
+        let continuousCount = 0;
+        let regularCount = 0;
+        
+        if (selectedDifficulty === 'hard') {
+            // 困难模式：计算各类题目的数量
+            fillBlankCount = Math.max(1, Math.floor(problemsPerDay * 0.1)); // 10%填空题
+            continuousCount = Math.max(1, Math.floor(problemsPerDay * 0.1)); // 10%连加连减题
+            regularCount = problemsPerDay - fillBlankCount - continuousCount; // 其余为普通题目
+        } else {
+            // 非困难模式：全部为普通题目
+            regularCount = problemsPerDay;
+        }
+        
+        // 生成普通题目
+        const regularProblems = [];
+        for (let i = 0; i < regularCount; i++) {
             const randomTypeIndex = Math.floor(Math.random() * selectedTypes.length);
             const problemType = selectedTypes[randomTypeIndex];
-            
-            // 根据类型生成题目
             let problem;
+            
             switch (problemType) {
                 case 'addition':
                     problem = generateAdditionProblem(selectedDifficulty, selectedRange);
@@ -129,9 +143,31 @@ function generateProblems() {
                     problem = generateMoneyProblem(selectedDifficulty, selectedRange);
                     break;
                 default:
-                    // 如果类型不存在，使用加法题目作为默认
                     problem = generateAdditionProblem(selectedDifficulty, selectedRange);
             }
+            regularProblems.push(problem);
+        }
+        
+        // 生成填空题
+        const fillBlankProblems = [];
+        for (let i = 0; i < fillBlankCount; i++) {
+            const problem = generateFillBlankProblem(selectedDifficulty, selectedRange);
+            fillBlankProblems.push(problem);
+        }
+        
+        // 生成连加连减题目
+        const continuousProblems = [];
+        for (let i = 0; i < continuousCount; i++) {
+            const problem = generateContinuousProblem(selectedDifficulty, selectedRange);
+            continuousProblems.push(problem);
+        }
+        
+        // 合并题目：普通题目在前，填空题和连加连减题目在后
+        const allProblems = [...regularProblems, ...fillBlankProblems, ...continuousProblems];
+        
+        // 遍历生成的题目
+        for (let i = 0; i < allProblems.length; i++) {
+            const problem = allProblems[i];
             
             // 创建预览区域的题目元素
             const problemElement = document.createElement('div');

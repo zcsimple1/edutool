@@ -217,3 +217,175 @@ function generateDivisionProblem(difficulty, numberRange) {
     
     return `${num1} ÷ ${num2} = `;
 }
+
+// 生成填空题
+function generateFillBlankProblem(difficulty, numberRange) {
+    let num1, num2, num3;
+    let operation = ['+', '-', '×', '÷'][Math.floor(Math.random() * 4)];
+    
+    // 根据数字范围和难度生成数字
+    switch (numberRange) {
+        case 10:
+            if (operation === '+') {
+                num1 = Math.floor(Math.random() * 5) + 1;
+                num2 = Math.floor(Math.random() * 5) + 1;
+                num3 = num1 + num2;
+            } else if (operation === '-') {
+                num3 = Math.floor(Math.random() * 10) + 1;
+                num2 = Math.floor(Math.random() * 5) + 1;
+                num1 = num3 + num2;
+            } else if (operation === '×') {
+                num1 = Math.floor(Math.random() * 5) + 1;
+                num2 = Math.floor(Math.random() * 5) + 1;
+                num3 = num1 * num2;
+            } else { // ÷
+                num2 = Math.floor(Math.random() * 5) + 1;
+                num3 = Math.floor(Math.random() * 5) + 1;
+                num1 = num2 * num3;
+            }
+            break;
+        case 20:
+            if (operation === '+') {
+                num1 = Math.floor(Math.random() * 10) + 1;
+                num2 = Math.floor(Math.random() * 10) + 1;
+                num3 = num1 + num2;
+            } else if (operation === '-') {
+                num3 = Math.floor(Math.random() * 20) + 1;
+                num2 = Math.floor(Math.random() * 10) + 1;
+                num1 = num3 + num2;
+            } else if (operation === '×') {
+                num1 = Math.floor(Math.random() * 10) + 1;
+                num2 = Math.floor(Math.random() * 10) + 1;
+                num3 = num1 * num2;
+            } else { // ÷
+                num2 = Math.floor(Math.random() * 10) + 1;
+                num3 = Math.floor(Math.random() * 10) + 1;
+                num1 = num2 * num3;
+            }
+            break;
+        case 100:
+            if (operation === '+') {
+                num1 = Math.floor(Math.random() * 50) + 1;
+                num2 = Math.floor(Math.random() * 50) + 1;
+                num3 = num1 + num2;
+            } else if (operation === '-') {
+                num3 = Math.floor(Math.random() * 100) + 1;
+                num2 = Math.floor(Math.random() * 50) + 1;
+                num1 = num3 + num2;
+            } else if (operation === '×') {
+                num1 = Math.floor(Math.random() * 10) + 1;
+                num2 = Math.floor(Math.random() * 10) + 1;
+                num3 = num1 * num2;
+            } else { // ÷
+                num2 = Math.floor(Math.random() * 10) + 1;
+                num3 = Math.floor(Math.random() * 10) + 1;
+                num1 = num2 * num3;
+            }
+            break;
+        case 1000:
+            if (operation === '+') {
+                num1 = Math.floor(Math.random() * 500) + 1;
+                num2 = Math.floor(Math.random() * 500) + 1;
+                num3 = num1 + num2;
+            } else if (operation === '-') {
+                num3 = Math.floor(Math.random() * 1000) + 1;
+                num2 = Math.floor(Math.random() * 500) + 1;
+                num1 = num3 + num2;
+            } else if (operation === '×') {
+                num1 = Math.floor(Math.random() * 20) + 1;
+                num2 = Math.floor(Math.random() * 20) + 1;
+                num3 = num1 * num2;
+            } else { // ÷
+                num2 = Math.floor(Math.random() * 20) + 1;
+                num3 = Math.floor(Math.random() * 20) + 1;
+                num1 = num2 * num3;
+            }
+            break;
+    }
+    
+    // 随机决定哪个位置是空白
+    let blankPosition = Math.floor(Math.random() * 3);
+    let problem;
+    
+    switch (blankPosition) {
+        case 0: // 第一个数是空白
+            problem = `( ) ${operation} ${num2} = ${num3}`;
+            break;
+        case 1: // 第二个数是空白
+            problem = `${num1} ${operation} ( ) = ${num3}`;
+            break;
+        case 2: // 结果是空白
+            problem = `${num1} ${operation} ${num2} = ( )`;
+            break;
+    }
+    
+    return problem;
+}
+
+// 生成连加连减题目
+function generateContinuousProblem(difficulty, numberRange) {
+    let nums = [];
+    let operations = [];
+    let length;
+    
+    // 困难模式下总是生成3个数的运算
+    if (difficulty === 'hard') {
+        length = 3; // 困难模式：固定3个数的连续运算
+    } else {
+        length = Math.floor(Math.random() * 2) + 2; // 其他模式：2-3个数的连续运算
+    }
+    
+    // 根据数字范围和难度生成数字
+    switch (numberRange) {
+        case 10:
+            for (let i = 0; i < length; i++) {
+                nums.push(Math.floor(Math.random() * 10) + 1);
+            }
+            break;
+        case 20:
+            for (let i = 0; i < length; i++) {
+                nums.push(Math.floor(Math.random() * 20) + 1);
+            }
+            break;
+        case 100:
+            if (difficulty === 'easy' || difficulty === 'medium') {
+                for (let i = 0; i < length; i++) {
+                    nums.push(Math.floor(Math.random() * 50) + 1);
+                }
+            } else {
+                for (let i = 0; i < length; i++) {
+                    nums.push(Math.floor(Math.random() * 100) + 1);
+                }
+            }
+            break;
+        case 1000:
+            if (difficulty === 'easy') {
+                for (let i = 0; i < length; i++) {
+                    nums.push(Math.floor(Math.random() * 100) + 1);
+                }
+            } else if (difficulty === 'medium') {
+                for (let i = 0; i < length; i++) {
+                    nums.push(Math.floor(Math.random() * 500) + 1);
+                }
+            } else {
+                for (let i = 0; i < length; i++) {
+                    nums.push(Math.floor(Math.random() * 1000) + 1);
+                }
+            }
+            break;
+    }
+    
+    // 生成运算符号（只使用+和-）
+    for (let i = 0; i < length - 1; i++) {
+        operations.push(['+', '-'][Math.floor(Math.random() * 2)]);
+    }
+    
+    // 构建题目
+    let problem = nums[0];
+    for (let i = 0; i < operations.length; i++) {
+        problem += ` ${operations[i]} ${nums[i + 1]}`;
+    }
+    problem += ' = ';
+    
+    return problem;
+}
