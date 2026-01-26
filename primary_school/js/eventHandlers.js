@@ -6,16 +6,42 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('startDate').value = formattedDate;
 
     // 初始化滑块值显示
-    document.getElementById('problemsPerDayValue').textContent = document.getElementById('problemsPerDay').value;
-    document.getElementById('daysToGenerateValue').textContent = document.getElementById('daysToGenerate').value;
+    document.getElementById('problemsPerDayValue').value = document.getElementById('problemsPerDay').value;
+    document.getElementById('daysToGenerateValue').value = document.getElementById('daysToGenerate').value;
 
     // 监听滑块值变化
     document.getElementById('problemsPerDay').addEventListener('input', function() {
-        document.getElementById('problemsPerDayValue').textContent = this.value;
+        document.getElementById('problemsPerDayValue').value = this.value;
     });
 
     document.getElementById('daysToGenerate').addEventListener('input', function() {
-        document.getElementById('daysToGenerateValue').textContent = this.value;
+        document.getElementById('daysToGenerateValue').value = this.value;
+    });
+
+    // 监听输入框值变化（每天题目数量）
+    document.getElementById('problemsPerDayValue').addEventListener('input', function() {
+        let value = parseInt(this.value);
+        // 确保值在有效范围内
+        if (isNaN(value)) value = 20;
+        if (value < 5) value = 5;
+        if (value > 100) value = 100;
+        
+        // 更新输入框和滑块的值
+        this.value = value;
+        document.getElementById('problemsPerDay').value = value;
+    });
+
+    // 监听输入框值变化（生成天数）
+    document.getElementById('daysToGenerateValue').addEventListener('input', function() {
+        let value = parseInt(this.value);
+        // 确保值在有效范围内
+        if (isNaN(value)) value = 1;
+        if (value < 1) value = 1;
+        if (value > 30) value = 30;
+        
+        // 更新输入框和滑块的值
+        this.value = value;
+        document.getElementById('daysToGenerate').value = value;
     });
 
     // 数字范围按钮点击事件

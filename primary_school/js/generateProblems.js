@@ -65,9 +65,19 @@ function generateProblems() {
         pdfDayHeader.innerHTML = `<h2 class="text-2xl font-bold">第${day + 1}天</h2><p class="text-sm text-gray-500">${formattedDate}</p>`;
         dayContainer.appendChild(pdfDayHeader);
         
+        // 根据题目数量动态调整列数
+        let columns = 1;
+        if (problemsPerDay > 40) {
+            columns = 4; // 40题以上使用4列
+        } else if (problemsPerDay > 20) {
+            columns = 3; // 20-40题使用3列
+        } else {
+            columns = 2; // 20题以下使用2列
+        }
+        
         // 创建PDF区域的题目列表
         const pdfProblemsList = document.createElement('div');
-        pdfProblemsList.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+        pdfProblemsList.className = `grid grid-cols-1 md:grid-cols-${columns} gap-4`;
         dayContainer.appendChild(pdfProblemsList);
         
         // 将天容器添加到PDF内容区域

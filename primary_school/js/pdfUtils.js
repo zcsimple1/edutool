@@ -56,7 +56,11 @@ function generatePDFWithJsPDF() {
             pdf.addPage();
         }
         
-        let yPosition = 30; // 起始Y位置
+        let yPosition = 20; // 起始Y位置（减少顶部空白）
+        
+        // 检查是否显示标题
+        const showTitleCheckbox = document.querySelector('.checkbox-custom[data-type="showTitle"]');
+        const showTitle = showTitleCheckbox && showTitleCheckbox.classList.contains('checked');
         
         // 直接从原始数据生成标题和日期，避免乱码
         const dayNumber = i + 1;
@@ -66,53 +70,76 @@ function generatePDFWithJsPDF() {
         const dateElement = dayContainer.querySelector('p');
         const dateText = dateElement ? dateElement.textContent.trim() : '';
         
-        // 添加标题（使用简单文本，避免中文字符格式问题）
-        pdf.setFontSize(20);
-        pdf.setFont(undefined, 'bold');
-        pdf.text(`Day ${dayNumber}`, 105, yPosition, { align: 'center' });
-        yPosition += 15;
-        
-        // 添加日期
-        pdf.setFontSize(12);
-        pdf.setFont(undefined, 'normal');
-        pdf.text(dateText, 105, yPosition, { align: 'center' });
-        yPosition += 30;
+        // 如果选择显示标题，则添加标题和日期
+        if (showTitle) {
+            // 添加标题（使用简单文本，避免中文字符格式问题）
+            pdf.setFontSize(18); // 减小标题字体大小
+            pdf.setFont(undefined, 'bold');
+            pdf.text(`Day ${dayNumber}`, 105, yPosition, { align: 'center' });
+            yPosition += 12; // 减少标题与日期之间的间距
+            
+            // 添加日期
+            pdf.setFontSize(10); // 减小日期字体大小
+            pdf.setFont(undefined, 'normal');
+            pdf.text(dateText, 105, yPosition, { align: 'center' });
+            yPosition += 15; // 减少日期与题目之间的间距
+        } else {
+            // 如果不显示标题，减小顶部空白
+            yPosition = 15;
+        }
         
         // 获取当天的所有题目
         const problemElements = dayContainer.querySelectorAll('.flex.items-center.mb-4');
+        const problemCount = problemElements.length;
         
-        // 设置题目字体大小
-        pdf.setFontSize(12);
-        
-        // 题目显示在两列
-        const leftX = 30;
-        const rightX = 110;
+        // 根据题目数量动态调整列数和字体大小
+        let columns = 2;
+        let fontSize = 12;
         let lineHeight = 15;
         
-        // 遍历每个题目，按两列布局
-        for (let j = 0; j < problemElements.length; j += 2) {
+        if (problemCount > 40) {
+            columns = 4;
+            fontSize = 9; // 进一步减小字体大小
+            lineHeight = 10; // 进一步减小行高
+        } else if (problemCount > 20) {
+            columns = 3;
+            fontSize = 10; // 进一步减小字体大小
+            lineHeight = 12; // 进一步减小行高
+        }
+        
+        // 设置题目字体大小
+        pdf.setFontSize(fontSize);
+        
+        // 计算每列的X坐标
+        const xPositions = [];
+        const pageWidth = 210; // A4宽度
+        const marginLeft = 20;
+        const marginRight = 20;
+        const availableWidth = pageWidth - marginLeft - marginRight;
+        const columnWidth = availableWidth / columns;
+        
+        for (let i = 0; i < columns; i++) {
+            xPositions.push(marginLeft + (columnWidth * i) + 10); // 添加一些左边距
+        }
+        
+        // 遍历每个题目，按多列布局
+        for (let j = 0; j < problemElements.length; j += columns) {
             // 检查页面容量，如果剩余空间不足，调整布局
             if (yPosition > 250) {
                 // 减少题目间距以适应更多题目
-                lineHeight = 12;
+                lineHeight = Math.max(10, lineHeight - 2);
             }
             
-            // 处理左侧题目
-            if (j < problemElements.length) {
-                const problemElement = problemElements[j];
-                const problemNumber = problemElement.querySelector('span:first-child').textContent.trim();
-                const problemContent = problemElement.querySelector('span:nth-child(2)').textContent.trim();
-                const formattedProblem = `${problemNumber}. ${problemContent}`;
-                pdf.text(formattedProblem, leftX, yPosition);
-            }
-            
-            // 处理右侧题目
-            if (j + 1 < problemElements.length) {
-                const problemElement = problemElements[j + 1];
-                const problemNumber = problemElement.querySelector('span:first-child').textContent.trim();
-                const problemContent = problemElement.querySelector('span:nth-child(2)').textContent.trim();
-                const formattedProblem = `${problemNumber}. ${problemContent}`;
-                pdf.text(formattedProblem, rightX, yPosition);
+            // 处理每列的题目
+            for (let k = 0; k < columns; k++) {
+                const problemIndex = j + k;
+                if (problemIndex < problemElements.length) {
+                    const problemElement = problemElements[problemIndex];
+                    const problemNumber = problemElement.querySelector('span:first-child').textContent.trim();
+                    const problemContent = problemElement.querySelector('span:nth-child(2)').textContent.trim();
+                    const formattedProblem = `${problemNumber}. ${problemContent}`;
+                    pdf.text(formattedProblem, xPositions[k], yPosition);
+                }
             }
             
             // 下移到下一行
@@ -153,6 +180,22 @@ function generatePDFWithHtml2Canvas() {
     // 获取所有每天的容器
     const dayContainers = document.querySelectorAll('.day-container');
     let promises = [];
+    
+    // 检查是否显示标题
+    const showTitleCheckbox = document.querySelector('.checkbox-custom[data-type="showTitle"]');
+    const showTitle = showTitleCheckbox && showTitleCheckbox.classList.contains('checked');
+    
+    // 临时调整PDF内容区域的显示
+    dayContainers.forEach(container => {
+        const dayHeader = container.querySelector('.text-center.mb-6');
+        if (dayHeader) {
+            if (showTitle) {
+                dayHeader.style.display = 'block';
+            } else {
+                dayHeader.style.display = 'none';
+            }
+        }
+    });
     
     // 为每个天容器创建canvas
     dayContainers.forEach((container, index) => {

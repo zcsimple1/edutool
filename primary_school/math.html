@@ -182,7 +182,7 @@
             <div class="lg:col-span-1">
                 <div class="glass-effect rounded-xl p-6 card-shadow">
                     <!-- 广告区s1 -->
-                    <div class="mb-6" id="ad1">
+                    <div class="mb-6 hidden" id="ad1">
                         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5542745258842294"
                              crossorigin="anonymous"
                              onerror="this.onerror=null; this.remove(); adLoadFailed('ad1');"></script>
@@ -202,7 +202,7 @@
                                      adLoadFailed('ad1');
                                  }
                              }, 5000);
-                             
+                              
                              // 广告加载
                              (adsbygoogle = window.adsbygoogle || []).push({
                                  onload: function() {
@@ -224,7 +224,7 @@
                             <label for="problemsPerDay" class="form-label">每天题目数量</label>
                             <div class="flex items-center gap-4">
                                 <input type="range" id="problemsPerDay" min="5" max="100" value="20" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
-                                <span id="problemsPerDayValue" class="text-lg font-medium text-primary min-w-[3rem] text-center">20</span>
+                                <input type="number" id="problemsPerDayValue" min="5" max="100" value="20" class="text-lg font-medium text-primary min-w-[3rem] text-center border border-gray-300 rounded-lg px-2 py-1 w-16">
                             </div>
                         </div>
 
@@ -232,8 +232,8 @@
                         <div class="form-section">
                             <label for="daysToGenerate" class="form-label">生成天数</label>
                             <div class="flex items-center gap-4">
-                                <input type="range" id="daysToGenerate" min="1" max="30" value="15" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
-                                <span id="daysToGenerateValue" class="text-lg font-medium text-primary min-w-[3rem] text-center">15</span>
+                                <input type="range" id="daysToGenerate" min="1" max="30" value="1" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <input type="number" id="daysToGenerateValue" min="1" max="30" value="1" class="text-lg font-medium text-primary min-w-[3rem] text-center border border-gray-300 rounded-lg px-2 py-1 w-16">
                             </div>
                         </div>
 
@@ -286,6 +286,19 @@
                                     <i class="fa fa-frown-o block text-lg mb-1"></i>
                                     <span class="text-sm">困难</span>
                                 </button>
+                            </div>
+                        </div>
+
+                        <!-- PDF选项设置 -->
+                        <div class="form-section">
+                            <label class="form-label">PDF选项</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="checkbox-container">
+                                    <div class="checkbox-custom checked" data-type="showTitle">
+                                        <i class="fa fa-check hidden"></i>
+                                    </div>
+                                    <span>显示日期标题</span>
+                                </div>
                             </div>
                         </div>
 
@@ -387,7 +400,7 @@
             <div class="lg:col-span-2">
                 <div class="glass-effect rounded-xl p-6 card-shadow min-h-[600px]">
                     <!-- 广告区s2 -->
-                    <div class="mb-6" id="ad2">
+                    <div class="mb-6 hidden" id="ad2">
                         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5542745258842294"
                              crossorigin="anonymous"
                              onerror="this.onerror=null; this.remove(); adLoadFailed('ad2');"></script>
@@ -407,7 +420,7 @@
                                      adLoadFailed('ad2');
                                  }
                              }, 5000);
-                             
+                              
                              // 广告加载
                              (adsbygoogle = window.adsbygoogle || []).push({
                                  onload: function() {
