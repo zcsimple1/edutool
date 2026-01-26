@@ -69,10 +69,10 @@ cd ~/workspace/edutool
 #### 步骤 5: 访问项目
 
 打开浏览器访问：
-- **首页**: http://localhost/
-- **ZCGames**: http://localhost/zcgames/
-- **EduTool**: http://localhost/edutool/
-- **WebTool**: http://localhost/webtool/
+- **首页**: http://localhost:8080/
+- **ZCGames**: http://localhost:8080/zcgames/
+- **EduTool**: http://localhost:8080/edutool/
+- **WebTool**: http://localhost:8080/webtool/
 
 ### 快速开始
 
@@ -90,10 +90,10 @@ docker-compose up -d   # 启动容器
 
 部署成功后，可以通过以下地址访问：
 
-- **首页**：http://localhost/
-- **ZCGames**：http://localhost/zcgames/
-- **EduTool**：http://localhost/edutool/
-- **WebTool**：http://localhost/webtool/
+- **首页**：http://localhost:8080/
+- **ZCGames**：http://localhost:8080/zcgames/
+- **EduTool**：http://localhost:8080/edutool/
+- **WebTool**：http://localhost:8080/webtool/
 
 ### 脚本说明
 
